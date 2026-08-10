@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { fetchCollection } from './api'
 
+const LEADERBOARD_ENDPOINT = '/api/leaderboard/'
+
 function Leaderboard() {
   const [entries, setEntries] = useState([])
   const [meta, setMeta] = useState(null)
@@ -15,13 +17,14 @@ function Leaderboard() {
       try {
         setLoading(true)
         const result = await fetchCollection('leaderboard', ['leaderboard'])
+        const endpoint = LEADERBOARD_ENDPOINT
         if (!isMounted) {
           return
         }
 
         setEntries(result.items)
         setMeta(result.meta)
-        setEndpoint(result.endpoint)
+        setEndpoint(endpoint)
         setError('')
       } catch (err) {
         if (!isMounted) {

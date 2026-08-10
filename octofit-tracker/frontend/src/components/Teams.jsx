@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { fetchCollection } from './api'
 
+const TEAMS_ENDPOINT = '/api/teams/'
+
 function Teams() {
   const [teams, setTeams] = useState([])
   const [meta, setMeta] = useState(null)
@@ -15,13 +17,14 @@ function Teams() {
       try {
         setLoading(true)
         const result = await fetchCollection('teams', ['teams'])
+        const endpoint = TEAMS_ENDPOINT
         if (!isMounted) {
           return
         }
 
         setTeams(result.items)
         setMeta(result.meta)
-        setEndpoint(result.endpoint)
+        setEndpoint(endpoint)
         setError('')
       } catch (err) {
         if (!isMounted) {

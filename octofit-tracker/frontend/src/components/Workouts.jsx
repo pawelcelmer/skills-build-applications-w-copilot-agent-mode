@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { fetchCollection } from './api'
 
+const WORKOUTS_ENDPOINT = '/api/workouts/'
+
 function Workouts() {
   const [workouts, setWorkouts] = useState([])
   const [meta, setMeta] = useState(null)
@@ -15,13 +17,14 @@ function Workouts() {
       try {
         setLoading(true)
         const result = await fetchCollection('workouts', ['workouts'])
+        const endpoint = WORKOUTS_ENDPOINT
         if (!isMounted) {
           return
         }
 
         setWorkouts(result.items)
         setMeta(result.meta)
-        setEndpoint(result.endpoint)
+        setEndpoint(endpoint)
         setError('')
       } catch (err) {
         if (!isMounted) {

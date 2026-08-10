@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { fetchCollection } from './api'
 
+const USERS_ENDPOINT = '/api/users/'
+
 function Users() {
   const [users, setUsers] = useState([])
   const [meta, setMeta] = useState(null)
@@ -15,13 +17,14 @@ function Users() {
       try {
         setLoading(true)
         const result = await fetchCollection('users', ['users'])
+        const endpoint = USERS_ENDPOINT
         if (!isMounted) {
           return
         }
 
         setUsers(result.items)
         setMeta(result.meta)
-        setEndpoint(result.endpoint)
+        setEndpoint(endpoint)
         setError('')
       } catch (err) {
         if (!isMounted) {

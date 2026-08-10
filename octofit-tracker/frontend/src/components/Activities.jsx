@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { fetchCollection } from './api'
 
+const ACTIVITIES_ENDPOINT = '/api/activities/'
+
 const formatDate = (value) => {
   if (!value) {
     return '-'
@@ -28,13 +30,14 @@ function Activities() {
       try {
         setLoading(true)
         const result = await fetchCollection('activities', ['activities'])
+        const endpoint = ACTIVITIES_ENDPOINT
         if (!isMounted) {
           return
         }
 
         setActivities(result.items)
         setMeta(result.meta)
-        setEndpoint(result.endpoint)
+        setEndpoint(endpoint)
         setError('')
       } catch (err) {
         if (!isMounted) {
