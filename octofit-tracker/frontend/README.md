@@ -1,16 +1,51 @@
-# React + Vite
+# OctoFit Frontend (React 19 + Vite)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Run the app
 
-Currently, two official plugins are available:
+Use commands from the workspace root:
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm --prefix octofit-tracker/frontend install
+npm --prefix octofit-tracker/frontend run dev
+```
 
-## React Compiler
+The dev server runs on port 5173.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Environment variable
 
-## Expanding the ESLint configuration
+Define `VITE_CODESPACE_NAME` in `octofit-tracker/frontend/.env.local`:
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```env
+VITE_CODESPACE_NAME=your-codespace-name
+```
+
+When `VITE_CODESPACE_NAME` is set, the frontend calls API endpoints in this format:
+
+```text
+https://${VITE_CODESPACE_NAME}-8000.app.github.dev/api/[component]/
+```
+
+Example endpoints:
+
+- `/api/users/`
+- `/api/teams/`
+- `/api/activities/`
+- `/api/leaderboard/`
+- `/api/workouts/`
+
+## Fallback behavior
+
+If `VITE_CODESPACE_NAME` is unset, the app safely falls back to:
+
+```text
+http://localhost:8000/api/[component]/
+```
+
+This prevents invalid URLs such as `https://undefined-8000.app.github.dev/...`.
+
+## Response compatibility
+
+The UI supports both:
+
+- Direct array responses
+- Paginated/object responses (for example keys like `users`, `teams`, `data`, `results`, `items`, `docs`)

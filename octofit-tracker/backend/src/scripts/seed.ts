@@ -1,12 +1,12 @@
 import mongoose from 'mongoose';
 import { Activity, LeaderboardEntry, Team, User, Workout } from '../models';
 
-const connectionString = process.env.MONGODB_URI || 'mongodb://localhost:27017/octofit_db';
+const connectionString = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/octofit_db';
 
 /**
  * Seed the octofit_db database with test data
  */
-async function seedDatabase() {
+export async function seedDatabase() {
   try {
     await mongoose.connect(connectionString);
     console.log('Connected to octofit_db');
@@ -57,4 +57,6 @@ async function seedDatabase() {
   }
 }
 
-seedDatabase();
+if (require.main === module) {
+  seedDatabase();
+}
