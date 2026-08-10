@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
-import { fetchCollection } from './api'
+import { normalizeCollectionResponse } from './api'
 
-const TEAMS_ENDPOINT = '/api/teams/'
+const TEAMS_ENDPOINT = import.meta.env.VITE_CODESPACE_NAME
+  ? `https://${import.meta.env.VITE_CODESPACE_NAME}-8000.app.github.dev/api/teams/`
+  : 'http://localhost:8000/api/teams/'
 
 function Teams() {
   const [teams, setTeams] = useState([])
@@ -16,15 +18,22 @@ function Teams() {
     const load = async () => {
       try {
         setLoading(true)
-        const result = await fetchCollection('teams', ['teams'])
-        const endpoint = TEAMS_ENDPOINT
+        const response = await fetch(TEAMS_ENDPOINT)
+
+        if (!response.ok) {
+          throw new Error(`Request failed (${response.status}) for ${TEAMS_ENDPOINT}`)
+        }
+
+        const payload = await response.json()
+        const result = normalizeCollectionResponse(payload, ['teams'])
+
         if (!isMounted) {
           return
         }
 
         setTeams(result.items)
         setMeta(result.meta)
-        setEndpoint(endpoint)
+        setEndpoint(TEAMS_ENDPOINT)
         setError('')
       } catch (err) {
         if (!isMounted) {

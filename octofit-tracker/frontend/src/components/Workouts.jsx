@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
-import { fetchCollection } from './api'
+import { normalizeCollectionResponse } from './api'
 
-const WORKOUTS_ENDPOINT = '/api/workouts/'
+const WORKOUTS_ENDPOINT = import.meta.env.VITE_CODESPACE_NAME
+  ? `https://${import.meta.env.VITE_CODESPACE_NAME}-8000.app.github.dev/api/workouts/`
+  : 'http://localhost:8000/api/workouts/'
 
 function Workouts() {
   const [workouts, setWorkouts] = useState([])
@@ -16,15 +18,22 @@ function Workouts() {
     const load = async () => {
       try {
         setLoading(true)
-        const result = await fetchCollection('workouts', ['workouts'])
-        const endpoint = WORKOUTS_ENDPOINT
+        const response = await fetch(WORKOUTS_ENDPOINT)
+
+        if (!response.ok) {
+          throw new Error(`Request failed (${response.status}) for ${WORKOUTS_ENDPOINT}`)
+        }
+
+        const payload = await response.json()
+        const result = normalizeCollectionResponse(payload, ['workouts'])
+
         if (!isMounted) {
           return
         }
 
         setWorkouts(result.items)
         setMeta(result.meta)
-        setEndpoint(endpoint)
+        setEndpoint(WORKOUTS_ENDPOINT)
         setError('')
       } catch (err) {
         if (!isMounted) {

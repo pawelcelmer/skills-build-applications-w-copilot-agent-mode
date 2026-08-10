@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
-import { fetchCollection } from './api'
+import { normalizeCollectionResponse } from './api'
 
-const USERS_ENDPOINT = '/api/users/'
+const USERS_ENDPOINT = import.meta.env.VITE_CODESPACE_NAME
+  ? `https://${import.meta.env.VITE_CODESPACE_NAME}-8000.app.github.dev/api/users/`
+  : 'http://localhost:8000/api/users/'
 
 function Users() {
   const [users, setUsers] = useState([])
@@ -16,15 +18,22 @@ function Users() {
     const load = async () => {
       try {
         setLoading(true)
-        const result = await fetchCollection('users', ['users'])
-        const endpoint = USERS_ENDPOINT
+        const response = await fetch(USERS_ENDPOINT)
+
+        if (!response.ok) {
+          throw new Error(`Request failed (${response.status}) for ${USERS_ENDPOINT}`)
+        }
+
+        const payload = await response.json()
+        const result = normalizeCollectionResponse(payload, ['users'])
+
         if (!isMounted) {
           return
         }
 
         setUsers(result.items)
         setMeta(result.meta)
-        setEndpoint(endpoint)
+        setEndpoint(USERS_ENDPOINT)
         setError('')
       } catch (err) {
         if (!isMounted) {

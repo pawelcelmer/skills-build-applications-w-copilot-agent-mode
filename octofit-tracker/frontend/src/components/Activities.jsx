@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
-import { fetchCollection } from './api'
+import { normalizeCollectionResponse } from './api'
 
-const ACTIVITIES_ENDPOINT = '/api/activities/'
+const ACTIVITIES_ENDPOINT = import.meta.env.VITE_CODESPACE_NAME
+  ? `https://${import.meta.env.VITE_CODESPACE_NAME}-8000.app.github.dev/api/activities/`
+  : 'http://localhost:8000/api/activities/'
 
 const formatDate = (value) => {
   if (!value) {
@@ -29,15 +31,22 @@ function Activities() {
     const load = async () => {
       try {
         setLoading(true)
-        const result = await fetchCollection('activities', ['activities'])
-        const endpoint = ACTIVITIES_ENDPOINT
+        const response = await fetch(ACTIVITIES_ENDPOINT)
+
+        if (!response.ok) {
+          throw new Error(`Request failed (${response.status}) for ${ACTIVITIES_ENDPOINT}`)
+        }
+
+        const payload = await response.json()
+        const result = normalizeCollectionResponse(payload, ['activities'])
+
         if (!isMounted) {
           return
         }
 
         setActivities(result.items)
         setMeta(result.meta)
-        setEndpoint(endpoint)
+        setEndpoint(ACTIVITIES_ENDPOINT)
         setError('')
       } catch (err) {
         if (!isMounted) {

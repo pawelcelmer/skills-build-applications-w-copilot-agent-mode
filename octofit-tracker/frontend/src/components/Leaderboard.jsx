@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
-import { fetchCollection } from './api'
+import { normalizeCollectionResponse } from './api'
 
-const LEADERBOARD_ENDPOINT = '/api/leaderboard/'
+const LEADERBOARD_ENDPOINT = import.meta.env.VITE_CODESPACE_NAME
+  ? `https://${import.meta.env.VITE_CODESPACE_NAME}-8000.app.github.dev/api/leaderboard/`
+  : 'http://localhost:8000/api/leaderboard/'
 
 function Leaderboard() {
   const [entries, setEntries] = useState([])
@@ -16,15 +18,22 @@ function Leaderboard() {
     const load = async () => {
       try {
         setLoading(true)
-        const result = await fetchCollection('leaderboard', ['leaderboard'])
-        const endpoint = LEADERBOARD_ENDPOINT
+        const response = await fetch(LEADERBOARD_ENDPOINT)
+
+        if (!response.ok) {
+          throw new Error(`Request failed (${response.status}) for ${LEADERBOARD_ENDPOINT}`)
+        }
+
+        const payload = await response.json()
+        const result = normalizeCollectionResponse(payload, ['leaderboard'])
+
         if (!isMounted) {
           return
         }
 
         setEntries(result.items)
         setMeta(result.meta)
-        setEndpoint(endpoint)
+        setEndpoint(LEADERBOARD_ENDPOINT)
         setError('')
       } catch (err) {
         if (!isMounted) {
