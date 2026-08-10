@@ -1,0 +1,8 @@
+{
+    "chat.tools.terminal.autoApprove": {
+        "/^cd /workspaces/skills-build-applications-w-copilot-agent-mode && node -e \"import\\('\\./octofit-tracker/frontend/src/components/api\\.js'\\)\\.then\\(\\(m\\)=>\\{console\\.log\\('apiBaseUrl=', m\\.apiBaseUrl\\); console\\.log\\('isCodespaceConfigured=', m\\.isCodespaceConfigured\\);\\}\\)\\.catch\\(\\(err\\)=>\\{console\\.error\\(err\\); process\\.exit\\(1\\);\\}\\)\"$/": {
+            "approve": true,
+            "matchCommandLine": true
+        }
+    }
+}
